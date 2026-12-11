@@ -1,5 +1,5 @@
 context:
-  version: 1.13.4
+  version: 1.13.5
 
 package:
   name: julia
@@ -8,24 +8,24 @@ package:
 source:
   - if: osx and arm64
     then:
-      - url: https://julialang-s3.julialang.org/bin/mac/aarch64/1.13/julia-1.13.4-macaarch64.tar.gz
-        sha256: 8e58a1993ecbadb9a762a987eefa4e484b364a8560349609cc05e93287b9a8fe
+      - url: https://julialang-s3.julialang.org/bin/mac/aarch64/1.13/julia-1.13.5-macaarch64.tar.gz
+        sha256: 4ec8cf34338493557905ac1c64b2901b7c143293fa8fb8adb9e5531cf7fcb98f
   - if: osx and x86_64
     then:
-      - url: https://julialang-s3.julialang.org/bin/mac/x64/1.13/julia-1.13.4-mac64.tar.gz
-        sha256: c84de0fcb4268841f296fd56c47c27383d81358033428389b0d1882b110b9bcd
+      - url: https://julialang-s3.julialang.org/bin/mac/x64/1.13/julia-1.13.5-mac64.tar.gz
+        sha256: 67e97a56cb1af6e357b516933aa387d65eea529fcc98d052432a751f8edc2f50
   - if: linux and aarch64
     then:
-      - url: https://julialang-s3.julialang.org/bin/linux/aarch64/1.13/julia-1.13.4-linux-aarch64.tar.gz
-        sha256: d1814cb51e49a1ecd0c95ff0e4ac267ec5ddaba051f5eed2d866d55e40274de5
+      - url: https://julialang-s3.julialang.org/bin/linux/aarch64/1.13/julia-1.13.5-linux-aarch64.tar.gz
+        sha256: eba63bd364782ad96fe27444ca9ae2b04f5d09d0fb81dd750404c5176929a21d
   - if: linux and x86_64
     then:
-      - url: https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.4-linux-x86_64.tar.gz
-        sha256: cf1658f13b91facccd57d41464d7125a0e48a1d24f49062d71532d04d4ec4130
+      - url: https://julialang-s3.julialang.org/bin/linux/x64/1.13/julia-1.13.5-linux-x86_64.tar.gz
+        sha256: 3e43b510e4174d2cf711d181eeb6980f87116224eac9d8c9a0ec21d6ec8acad1
   - if: win and x86_64
     then:
-      - url: https://julialang-s3.julialang.org/bin/winnt/x64/1.13/julia-1.13.4-win64.tar.gz
-        sha256: 0040faa2b4599745dcd129bb1b99e607082240dd1df18149eee02a74490f5188
+      - url: https://julialang-s3.julialang.org/bin/winnt/x64/1.13/julia-1.13.5-win64.tar.gz
+        sha256: df46d7e324f2d02d6d4eb7e6816c33100571c34a3d829c529b65ffe6933ee105
 
 build:
   script:
