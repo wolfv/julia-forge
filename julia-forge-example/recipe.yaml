@@ -18,10 +18,12 @@ build:
         - julia --startup-file=no --project=compiler build.jl "$PREFIX"
     - if: win
       then:
-        # The runner's preinstalled C:\mingw64 ld.exe is found before the mingw
-        # toolchain artifact PackageCompiler downloads, and mixing the two fails
-        # at link time (crtbegin.o: lseek: Bad file descriptor).
-        - set "PATH=%PATH:C:\mingw64\bin;=%"
+        # PackageCompiler downloads a MinGW toolchain into the Julia depot, and gcc hands
+        # ld paths such as <depot>/artifacts/<hash>/extracted_files/mingw64/bin/../lib/...
+        # With the depot under the (long) rattler-build work directory these exceed
+        # MAX_PATH, so ld fails with "cannot find dllcrt2.o" / "lseek: Bad file descriptor".
+        # Keep the depot at a short path.
+        - set "JULIA_DEPOT_PATH=%SystemDrive%\jfe-depot"
         - julia --startup-file=no --project=compiler -e "using Pkg; Pkg.instantiate()"
         - julia --startup-file=no --project=compiler build.jl "%PREFIX%"
   dynamic_linking:
