@@ -14,6 +14,15 @@ mkpath(libexec)
 cp(app_source, app_dest; force=true)
 cp(joinpath(source_root, "launch.jl"), joinpath(libexec, "launch.jl"); force=true)
 
+if Sys.iswindows()
+    # CI runners ship other MinGW/MSYS toolchains (C:\mingw64, Strawberry Perl, ...).
+    # PackageCompiler appends its own mingw artifact to PATH, so a stray ld.exe found
+    # earlier gets mixed with the artifact's gcc and fails at link time
+    # (crtbegin.o: lseek: Bad file descriptor). Drop every PATH entry with an ld.exe.
+    entries = split(ENV["PATH"], ';'; keepempty=false)
+    ENV["PATH"] = join(filter(d -> !isfile(joinpath(d, "ld.exe")), entries), ';')
+end
+
 create_sysimage(
     [:JuliaForgeExample];
     project=app_source,
