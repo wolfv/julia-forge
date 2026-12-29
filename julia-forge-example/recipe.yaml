@@ -1,6 +1,6 @@
 context:
   version: 0.1.0
-  julia_version: 1.12.6
+  julia_version: 1.13.6
 
 package:
   name: julia-forge-example
