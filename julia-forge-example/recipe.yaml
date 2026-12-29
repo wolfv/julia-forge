@@ -18,6 +18,10 @@ build:
         - julia --startup-file=no --project=compiler build.jl "$PREFIX"
     - if: win
       then:
+        # The runner's preinstalled C:\mingw64 ld.exe is found before the mingw
+        # toolchain artifact PackageCompiler downloads, and mixing the two fails
+        # at link time (crtbegin.o: lseek: Bad file descriptor).
+        - set "PATH=%PATH:C:\mingw64\bin;=%"
         - julia --startup-file=no --project=compiler -e "using Pkg; Pkg.instantiate()"
         - julia --startup-file=no --project=compiler build.jl "%PREFIX%"
   dynamic_linking:
