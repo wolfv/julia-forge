@@ -1,12 +1,12 @@
 module JuliaForgeExample
 
 # `main` is the application entry point (see `@main` in the Julia manual).
-# `julia -m JuliaForgeExample` and the JuliaC entry file (`entry.jl`) both end up here.
+# `julia -m JuliaForgeExample` and `juliac/entry.jl` and `packagecompiler/launch.jl` both end up here.
 public main
 
 function print_help(io::IO)
     println(io, "Usage: julia-forge-example [NAME ...]")
-    println(io, "Print a greeting from a JuliaC-compiled executable.")
+    println(io, "Print a greeting from a precompiled Julia application.")
 end
 
 """

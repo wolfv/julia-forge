@@ -69,12 +69,22 @@ jobs:
           -c conda-forge -c https://prefix.dev/julia-forge \
           --output-dir output-lts
 
-    - name: Build precompiled Julia example application
+    - name: Build precompiled Julia example application (PackageCompiler.jl)
       shell: bash
       env:
         TARGET_PLATFORM: ${{ matrix.target }}
       run: |
-        rattler-build build --recipe-dir julia-forge-example \
+        rattler-build build --recipe-dir julia-forge-example/packagecompiler \
+          --skip-existing=all --target-platform=$TARGET_PLATFORM \
+          -c https://prefix.dev/julia-forge -c conda-forge \
+          --output-dir output-example
+
+    - name: Build precompiled Julia example application (JuliaC.jl)
+      shell: bash
+      env:
+        TARGET_PLATFORM: ${{ matrix.target }}
+      run: |
+        rattler-build build --recipe-dir julia-forge-example/juliac \
           --skip-existing=all --target-platform=$TARGET_PLATFORM \
           -c https://prefix.dev/julia-forge -c conda-forge \
           --output-dir output-example

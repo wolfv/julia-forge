@@ -3,18 +3,18 @@ context:
   julia_version: 1.13.6
 
 package:
-  name: julia-forge-example
+  name: julia-forge-example-juliac
   version: ${{ version }}
 
 source:
-  - path: .
+  - path: ..
 
 build:
-  number: 1
+  number: 0
   script:
     - if: unix
       then:
-        - julia --startup-file=no --project=compiler -e 'using Pkg; Pkg.instantiate()'
+        - julia --startup-file=no --project=juliac/compiler -e 'using Pkg; Pkg.instantiate()'
         - export JULIA_CC="$CC"
         # Do not compile for the build host's CPU. These are the targets the official
         # Julia builds and the conda-forge julia feedstock use.
@@ -25,7 +25,7 @@ build:
             osx-arm64)       export JULIA_CPU_TARGET="generic;armv8.2-a,crypto,fullfp16,lse,rdm" ;;
             *)               export JULIA_CPU_TARGET="generic" ;;
           esac
-        - julia --startup-file=no --project=compiler build.jl "$PREFIX"
+        - julia --startup-file=no --project=juliac/compiler juliac/build.jl "$PREFIX"
     - if: win
       then:
         # JuliaC downloads a MinGW toolchain into the Julia depot, and gcc hands
@@ -34,8 +34,8 @@ build:
         # MAX_PATH, so ld fails with "cannot find dllcrt2.o" / "lseek: Bad file descriptor".
         # Keep the depot at a short path.
         - set "JULIA_DEPOT_PATH=%SystemDrive%\jfe-depot"
-        - julia --startup-file=no --project=compiler -e "using Pkg; Pkg.instantiate()"
-        - julia --startup-file=no --project=compiler build.jl "%PREFIX%"
+        - julia --startup-file=no --project=juliac/compiler -e "using Pkg; Pkg.instantiate()"
+        - julia --startup-file=no --project=juliac/compiler juliac/build.jl "%PREFIX%"
 requirements:
   build:
     - if: unix
@@ -54,8 +54,8 @@ requirements:
 
 tests:
   - script:
-      - julia-forge-example --help
-      - julia-forge-example conda
+      - julia-forge-example-juliac --help
+      - julia-forge-example-juliac conda
 
 about:
   homepage: https://github.com/wolfv/julia-forge

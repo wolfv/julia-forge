@@ -2,7 +2,8 @@ using JuliaC
 
 length(ARGS) == 1 || error("usage: build.jl PREFIX")
 prefix = abspath(only(ARGS))
-source_root = @__DIR__
+here = @__DIR__
+source_root = dirname(here)  # the shared app/ lives next to this directory
 
 # Executables go next to libjulia on Windows (DLLs are found via the exe's directory);
 # on Unix JuliaC records a RUNPATH to the Julia prefix, which conda relinking rewrites
@@ -22,11 +23,11 @@ end
 builddir = mktempdir()
 cd(builddir) do
     JuliaC._main_cli([
-        "--output-exe", "julia-forge-example",
+        "--output-exe", "julia-forge-example-juliac",
         "--project", joinpath(source_root, "app"),
         "--trim=safe", "--experimental",
-        joinpath(source_root, "entry.jl"),
+        joinpath(here, "entry.jl"),
     ])
 end
-exe = "julia-forge-example" * (Sys.iswindows() ? ".exe" : "")
+exe = "julia-forge-example-juliac" * (Sys.iswindows() ? ".exe" : "")
 cp(joinpath(builddir, exe), joinpath(bindir, exe); force=true)
