@@ -1,0 +1,5 @@
+# Subset of conda-forge-pinning (linux only; other platforms do not use stdlib).
+c_stdlib:
+  - sysroot
+c_stdlib_version:
+  - "2.17"

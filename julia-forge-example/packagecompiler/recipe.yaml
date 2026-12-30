@@ -1,0 +1,52 @@
+context:
+  version: 0.1.0
+  julia_version: 1.13.6
+
+package:
+  name: julia-forge-example-packagecompiler
+  version: ${{ version }}
+
+source:
+  - path: ..
+
+build:
+  number: 0
+  script:
+    - if: unix
+      then:
+        - julia --startup-file=no --project=packagecompiler/compiler -e 'using Pkg; Pkg.instantiate()'
+        - julia --startup-file=no --project=packagecompiler/compiler packagecompiler/build.jl "$PREFIX"
+    - if: win
+      then:
+        # PackageCompiler downloads a MinGW toolchain into the Julia depot, and gcc hands
+        # ld paths such as <depot>/artifacts/<hash>/extracted_files/mingw64/bin/../lib/...
+        # With the depot under the (long) rattler-build work directory these exceed
+        # MAX_PATH, so ld fails with "cannot find dllcrt2.o" / "lseek: Bad file descriptor".
+        # Keep the depot at a short path.
+        - set "JULIA_DEPOT_PATH=%SystemDrive%\jfe-depot"
+        - julia --startup-file=no --project=packagecompiler/compiler -e "using Pkg; Pkg.instantiate()"
+        - julia --startup-file=no --project=packagecompiler/compiler packagecompiler/build.jl "%PREFIX%"
+  dynamic_linking:
+    binary_relocation: false
+
+requirements:
+  host:
+    - julia ==${{ julia_version }}
+  run:
+    # PackageCompiler sysimages are tied to the Julia patch version that built them.
+    - julia ==${{ julia_version }}
+
+tests:
+  - script:
+      - julia-forge-example-packagecompiler --help
+      - julia-forge-example-packagecompiler conda
+
+about:
+  homepage: https://github.com/wolfv/julia-forge
+  license: MIT
+  license_file: LICENSE
+  summary: Example of a Julia application shipped as a precompiled conda package
+  description: |
+    A small Julia command-line application compiled into a native Julia sysimage
+    with PackageCompiler.jl. The package uses the julia executable from the
+    julia-forge conda package rather than bundling a second Julia runtime.

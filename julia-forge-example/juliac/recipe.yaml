@@ -1,0 +1,68 @@
+context:
+  version: 0.1.0
+  julia_version: 1.13.6
+
+package:
+  name: julia-forge-example-juliac
+  version: ${{ version }}
+
+source:
+  - path: ..
+
+build:
+  number: 0
+  script:
+    - if: unix
+      then:
+        - julia --startup-file=no --project=juliac/compiler -e 'using Pkg; Pkg.instantiate()'
+        - export JULIA_CC="$CC"
+        # Do not compile for the build host's CPU. These are the targets the official
+        # Julia builds and the conda-forge julia feedstock use.
+        - |
+          case "$target_platform" in
+            *-64)            export JULIA_CPU_TARGET="generic;sandybridge,-xsaveopt,clone_all;haswell,-rdrnd,base(1)" ;;
+            linux-aarch64)   export JULIA_CPU_TARGET="generic;cortex-a57;thunderx2t99;armv8.2-a,crypto,fullfp16,lse,rdm" ;;
+            osx-arm64)       export JULIA_CPU_TARGET="generic;armv8.2-a,crypto,fullfp16,lse,rdm" ;;
+            *)               export JULIA_CPU_TARGET="generic" ;;
+          esac
+        - julia --startup-file=no --project=juliac/compiler juliac/build.jl "$PREFIX"
+    - if: win
+      then:
+        # JuliaC downloads a MinGW toolchain into the Julia depot, and gcc hands
+        # ld paths such as <depot>/artifacts/<hash>/extracted_files/mingw64/bin/../lib/...
+        # With the depot under the (long) rattler-build work directory these exceed
+        # MAX_PATH, so ld fails with "cannot find dllcrt2.o" / "lseek: Bad file descriptor".
+        # Keep the depot at a short path.
+        - set "JULIA_DEPOT_PATH=%SystemDrive%\jfe-depot"
+        - julia --startup-file=no --project=juliac/compiler -e "using Pkg; Pkg.instantiate()"
+        - julia --startup-file=no --project=juliac/compiler juliac/build.jl "%PREFIX%"
+requirements:
+  build:
+    - if: unix
+      then:
+        - ${{ compiler('c') }}
+    - if: linux
+      then:
+        # conda-forge builds against glibc 2.17 (see variants.yaml); the newest sysroot
+        # marks every linked executable as requiring x86-64-v3.
+        - ${{ stdlib('c') }}
+  host:
+    - julia ==${{ julia_version }}
+  run:
+    # The executable links against this exact libjulia.
+    - julia ==${{ julia_version }}
+
+tests:
+  - script:
+      - julia-forge-example-juliac --help
+      - julia-forge-example-juliac conda
+
+about:
+  homepage: https://github.com/wolfv/julia-forge
+  license: MIT
+  license_file: LICENSE
+  summary: Example of a Julia application shipped as a precompiled conda package
+  description: |
+    A small Julia command-line application compiled into a native executable with
+    JuliaC.jl (--trim). The executable links against libjulia from the julia-forge
+    conda package rather than bundling a second Julia runtime.
